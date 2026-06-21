@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6">
+            <img src="{{ product.image }}" class="img-fluid rounded" alt="{{ product.title }}">
+        </div>
+        <div class="col-md-6">
+            <h1>{{ product.title }}</h1>
+            <h2 class="text-primary my-4">${{ product.price }}</h2>
+            <a href="{{ product.amazon_link }}" target="_blank" class="btn btn-warning btn-lg w-100">
+                <i class="btn btn-shop"></i> Buy
+            </a>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

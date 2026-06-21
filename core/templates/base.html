@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{%  block title %}SHOP{%  endblock  %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+</head>
+<script>
+// Products from Django
+let products = [];
+
+{% if products %}
+    {% for product in products %}
+    products.push({
+        id: {{ product.id }},
+        title: "{{ product.title|escapejs }}",
+        price: "{{ product.price }}",
+        image: "{{ product.image|escapejs }}",
+        detail_url: "{% url 'product_detail' product.id %}"
+    });
+    {% endfor %}
+    console.log("✅ Products loaded:", products.length);
+{% else %}
+    console.log("⚠️ No products variable in template");
+{% endif %}
+
+function searchProducts() {
+    const input = document.getElementById('search-input');
+    const resultsDiv = document.getElementById('live-results');
+    
+    if (!input || !resultsDiv) return;
+    
+    const query = input.value.toLowerCase().trim();
+    
+    if (query.length < 1) {
+        resultsDiv.style.display = 'none';
+        return;
+    }
+    
+    if (products.length === 0) {
+        resultsDiv.innerHTML = '<div style="padding: 10px; color: #999;">No products available</div>';
+        resultsDiv.style.display = 'block';
+        return;
+    }
+    
+    const matches = products.filter(p => 
+        p.title.toLowerCase().includes(query)
+    ).slice(0, 5);
+    
+    if (matches.length > 0) {
+        resultsDiv.innerHTML = '';
+        matches.forEach(p => {
+            resultsDiv.innerHTML += `
+                <a href="${p.detail_url}" 
+                   style="display: flex; align-items: center; padding: 10px; text-decoration: none; color: #333; border-bottom: 1px solid #eee; background: white;">
+                    <img src="${p.image}" style="width: 40px; height: 40px; object-fit: cover; margin-right: 10px; border-radius: 4px;">
+                    <div style="flex: 1;">
+                        <div style="font-weight: bold; font-size: 13px;">${p.title.substring(0, 40)}${p.title.length > 40 ? '...' : ''}</div>
+                        <div style="color: #007bff;">$${p.price}</div>
+                    </div>
+                </a>
+            `;
+        });
+        resultsDiv.style.display = 'block';
+    } else {
+        resultsDiv.innerHTML = '<div style="padding: 10px; color: #999; text-align: center;">No matches found</div>';
+        resultsDiv.style.display = 'block';
+    }
+}
+
+// Close when clicking outside
+document.addEventListener('click', function(event) {
+    const results = document.getElementById('live-results');
+    const input = document.getElementById('search-input');
+    
+    if (input && results && !input.contains(event.target) && !results.contains(event.target)) {
+        results.style.display = 'none';
+    }
+});
+
+// Close with ESC key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const results = document.getElementById('live-results');
+        if (results) results.style.display = 'none';
+    }
+});
+</script>
+<body>
+    {% include 'navbar.html' %}
+    <main class="container my-4">
+        {% block content %}
+        {% endblock %}
+    </main>
+    
+   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+   {%  block extra_js %} {%    endblock %} 
+</body>
+</html>
